@@ -1,0 +1,19 @@
+{
+  "name": "Ledo Mulang SOS",
+  "short_name": "Ledo SOS",
+  "description": "Ledo Mulang (Ledo, Tinsukia, Assam) village emergency SOS, offline helplines aur AI Suraksha Sahayak.",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#dc2626",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

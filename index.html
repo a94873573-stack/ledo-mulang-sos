@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ledo Mulang SOS — Official App Download</title>
+  <meta name="theme-color" content="#dc2626" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-512.png" type="image/png" />
+  <style>
+    :root {
+      --red: #dc2626;
+      --red-dark: #b91c1c;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --green: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; }
+    .lang-switch { display: flex; gap: 6px; }
+    .lang-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 20px 16px 60px; }
+    .hero {
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      color: #fff; border-radius: 22px; padding: 28px 20px; text-align: center;
+      box-shadow: 0 14px 30px rgba(220, 38, 38, 0.22);
+    }
+    .badge {
+      display: inline-block; background: rgba(255,255,255,0.18); padding: 5px 12px;
+      border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 12px;
+    }
+    .hero h1 { font-size: 28px; line-height: 1.2; margin-bottom: 10px; }
+    .hero p { font-size: 15px; opacity: 0.94; max-width: 600px; margin: 0 auto 20px; }
+    .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 18px; border-radius: 12px; font-weight: 800; font-size: 14px;
+      text-decoration: none; cursor: pointer; border: none; transition: transform .12s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-white { background: #fff; color: var(--red-dark); }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-outline { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.45); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .meta-strip {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 14px;
+      margin-top: 16px; font-size: 12px; opacity: 0.92;
+    }
+
+    .section { margin-top: 26px; }
+    .section h2 { font-size: 20px; margin-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card h3 { font-size: 15px; margin-bottom: 6px; }
+    .card p { font-size: 13px; color: var(--muted); }
+
+    /* Interactive 4-screen preview */
+    .preview-box {
+      display: grid; grid-template-columns: 1fr; gap: 16px; align-items: center;
+      background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+    }
+    @media (min-width: 720px) { .preview-box { grid-template-columns: 280px 1fr; } }
+    .phone {
+      width: 260px; margin: 0 auto; border: 8px solid #0f172a; border-radius: 28px;
+      background: #f8fafc; overflow: hidden; box-shadow: 0 12px 24px rgba(15,23,42,0.15);
+    }
+    .phone-head { background: var(--red); color: #fff; padding: 10px 12px; font-size: 13px; font-weight: 800; }
+    .phone-body { padding: 14px; min-height: 210px; font-size: 13px; }
+    .mock-sos {
+      width: 96px; height: 96px; margin: 12px auto; border-radius: 50%; background: var(--red);
+      color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 20px; box-shadow: 0 0 0 8px rgba(220,38,38,0.18);
+    }
+    .screen-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .screen-tab {
+      border: 1px solid var(--border); background: #f1f5f9; padding: 8px 12px;
+      border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .screen-tab.active { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 50%; background: var(--red); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; margin-bottom: 8px;
+    }
+
+    .poster-card {
+      background: #fff; border: 2px dashed #cbd5e1; border-radius: 18px; padding: 20px;
+      text-align: center;
+    }
+    .qr-img { width: 170px; height: 170px; margin: 12px auto; display: block; border: 6px solid #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.1); border-radius: 12px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 13px; display: none; z-index: 50;
+    }
+
+    @media print {
+      .topbar, .hero, .no-print { display: none !important; }
+      body { background: #fff; }
+      .poster-card { border: 4px solid #dc2626; padding: 36px; margin-top: 20px; }
+      .qr-img { width: 280px; height: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icon-512.png" alt="Ledo Mulang SOS Logo" />
+      <span>Ledo Mulang SOS</span>
+    </div>
+    <div class="lang-switch">
+      <button class="lang-btn active" onclick="setLang('hi', this)">Hindi</button>
+      <button class="lang-btn" onclick="setLang('as', this)">অসমীয়া</button>
+      <button class="lang-btn" onclick="setLang('en', this)">English</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge" data-i18n="badge">Ledo Mulang • Ledo, Tinsukia, Assam (786182)</div>
+      <h1 data-i18n="title">Ledo Mulang SOS — Gaon Ka Suraksha App</h1>
+      <p data-i18n="subtitle">Bina Play Store aur bina kharch ke 1 tap mein install karein. 3-second SOS button, offline SMS/108/112 call, aur gaon ka AI Suraksha Sahayak.</p>
+      <div class="btn-row">
+        <button id="installBtn" class="btn btn-white" onclick="installPWA()" data-i18n="installBtn">⚡ Direct Install (1-Tap)</button>
+        <a id="apkBtn" class="btn btn-dark" href="#" onclick="downloadAPK(event)" data-i18n="apkBtn">📱 Android APK Download</a>
+        <a class="btn btn-outline" href="./app.html" data-i18n="openBtn">🚀 Browser Mein Kholein</a>
+      </div>
+      <div class="meta-strip">
+        <span>✅ 100% Free</span>
+        <span>📦 Size ~2 MB</span>
+        <span>📡 Offline SMS &amp; Call Ready</span>
+      </div>
+    </section>
+
+    <section class="section no-print">
+      <h2 data-i18n="previewHeading">App Ke Andar Kya Milega (Tap Karke Dekhein)</h2>
+      <div class="preview-box">
+        <div class="phone">
+          <div class="phone-head" id="phoneHead">Ledo Mulang SOS • Home</div>
+          <div class="phone-body" id="phoneBody"></div>
+        </div>
+        <div>
+          <div class="screen-tabs">
+            <button class="screen-tab active" onclick="showScreen('sos', this)">🚨 SOS Button</button>
+            <button class="screen-tab" onclick="showScreen('ai', this)">🤖 AI Sahayak</button>
+            <button class="screen-tab" onclick="showScreen('madad', this)">🤝 Volunteers &amp; 108/112</button>
+            <button class="screen-tab" onclick="showScreen('card', this)">🪪 Offline ID Card</button>
+          </div>
+          <p id="screenDesc" style="color:var(--muted); font-size:14px;"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section no-print">
+      <h2 data-i18n="stepsHeading">3 Aasan Steps Mein Phone Mein Install Karein</h2>
+      <div class="steps">
+        <div class="card">
+          <div class="step-num">1</div>
+          <h3 data-i18n="s1t">Chrome Mein Link Kholein</h3>
+          <p data-i18n="s1d">Is website ko apne Android phone ke Google Chrome browser mein kholein.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">2</div>
+          <h3 data-i18n="s2t">Direct Install Dabaein</h3>
+          <p data-i18n="s2d">Upar "Direct Install" button par tap karein (ya Chrome ke 3 dots se "Install app" chunein).</p>
+        </div>
+        <div class="card">
+          <div class="step-num">3</div>
+          <h3 data-i18n="s3t">Apna Ghar &amp; Landmark Save Karein</h3>
+          <p data-i18n="s3d">Setup tab mein apna naam, Tola/Landmark aur family number save kar lein — bas app ready hai!</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="poster-card">
+        <h2 style="color:var(--red); font-size:24px;">🚨 LEDO MULANG SOS APP 🚨</h2>
+        <p style="font-weight:700; margin-top:4px;">Ledo Mulang, Ledo, Tinsukia, Assam — 786182</p>
+        <p style="color:var(--muted); font-size:14px; margin-top:6px;" data-i18n="posterSub">QR code scan karein aur free village emergency app phone mein install karein (108 • 112 • 101 • AI Sahayak)</p>
+        <img id="qrImg" class="qr-img" alt="Ledo Mulang SOS QR Code" />
+        <p id="liveUrlText" style="font-size:12px; color:var(--muted); word-break:break-all; margin-bottom:14px;"></p>
+        <div class="btn-row no-print">
+          <button class="btn btn-green" onclick="shareWhatsApp()" data-i18n="waShare">📲 WhatsApp Group Par Share Karein</button>
+          <button class="btn btn-red" onclick="window.print()" data-i18n="printBtn">🖨️ Chauk Poster Print Karein (A4)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ====== CONFIGURATION (APK banane ke baad link yahan paste karein) ======
+    const APP_URL = "./app.html";
+    const APK_DOWNLOAD_URL = ""; // Example: "https://github.com/username/ledo-mulang-sos/releases/download/v1.0/Ledo-Mulang-SOS.apk"
+
+    let deferredPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 3200);
+    }
+
+    async function installPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice.outcome === "accepted") showToast("Ledo Mulang SOS install ho raha hai!");
+        deferredPrompt = null;
+      } else {
+        showToast("Chrome ke upar 3 dots (⋮) par tap karke 'Install app' ya 'Add to Home screen' chunein.");
+      }
+    }
+
+    function downloadAPK(e) {
+      if (!APK_DOWNLOAD_URL) {
+        e.preventDefault();
+        showToast("APK link abhi add nahi hua hai — filhaal 'Direct Install' ya 'Browser Mein Kholein' use karein.");
+        return;
+      }
+      document.getElementById("apkBtn").href = APK_DOWNLOAD_URL;
+    }
+
+    function shareWhatsApp() {
+      const url = window.location.href;
+      const text = `🚨 *Ledo Mulang SOS App (Free)* 🚨\nHamare gaon Ledo Mulang (Ledo, Tinsukia) ke liye emergency SOS, 108/112/101 call, offline SMS aur AI Suraksha Sahayak app.\n\nYahan se 1 tap mein install karein:\n${url}`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    }
+
+    const SCREENS = {
+      sos: {
+        head: "Ledo Mulang SOS • Alert",
+        html: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+          <div style="background:#fee2e2;padding:6px;border-radius:8px;font-weight:700;text-align:center;">🚑 Medical 108</div>
+          <div style="background:#ffedd5;padding:6px;border-radius:8px;font-weight:700;text-align:center;">🔥 Aag 101</div>
+          <div style="background:#dbeafe;padding:6px;border-radius:8px;font-weight:700;text-align:center;">🛡️ Suraksha 112</div>
+          <div style="background:#dcfce7;padding:6px;border-radius:8px;font-weight:700;text-align:center;">🌊 Baadh 1077</div>
+        </div><div class="mock-sos">SOS<span style="font-size:10px;font-weight:600;">Hold 3s</span></div>`,
+        desc: "Emergency category chunein aur red SOS button 3 second daba kar rakhein. 10 second cancel timer ke baad live GPS pin, WhatsApp, offline SMS aur 112/108 call option khul jata hai."
+      },
+      ai: {
+        head: "AI Suraksha Sahayak",
+        html: `<div style="background:#e2e8f0;padding:8px;border-radius:10px;margin-bottom:8px;">User: Saamp kaat le toh kya karein?</div>
+        <div style="background:#fee2e2;padding:8px;border-radius:10px;">AI: Ghabrayein nahi, kata hua hissa hilne na dein, 108 call karein aur turant Margherita Civil Hospital (FRU) pahunchein.</div>`,
+        desc: "Hindi, Assamese ya English mein Ledo Mulang ke basic aur safety sawalon ke turant jawab — snakebite first aid, earthquake Zone V safety, flood tips aur nearby hospitals."
+      },
+      madad: {
+        head: "Volunteers &amp; Helplines",
+        html: `<div style="background:#dcfce7;padding:8px;border-radius:8px;margin-bottom:6px;font-weight:700;">✅ Volunteer Status: Main Ja Raha Hoon</div>
+        <div style="background:#fff;border:1px solid #cbd5e1;padding:6px;border-radius:8px;margin-bottom:5px;">📞 112 — Emergency Police</div>
+        <div style="background:#fff;border:1px solid #cbd5e1;padding:6px;border-radius:8px;">🚑 108 — Mrityunjoy Ambulance</div>`,
+        desc: "Gaon ke verified volunteers ki editable list, live 'Main Ja Raha Hoon' status board, aur Assam/Tinsukia ke sabhi 1-tap emergency numbers."
+      },
+      card: {
+        head: "Offline Emergency ID",
+        html: `<div style="background:#0f172a;color:#fff;padding:12px;border-radius:12px;">
+          <div style="font-weight:800;color:#fca5a5;">LEDO MULANG SOS CARD</div>
+          <div style="font-size:12px;margin-top:6px;">Village: Ledo Mulang (786182)<br/>Landmark: Bhante Baba Mandir<br/>Emergency: Family + 108/112</div>
+        </div>`,
+        desc: "Ek baar apna naam, landmark, blood group aur family contact save kar lein. Bina internet ke bhi aapka emergency wallet card hamesha phone mein rahega."
+      }
+    };
+
+    function showScreen(key, btn) {
+      document.querySelectorAll(".screen-tab").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.getElementById("phoneHead").innerHTML = SCREENS[key].head;
+      document.getElementById("phoneBody").innerHTML = SCREENS[key].html;
+      document.getElementById("screenDesc").textContent = SCREENS[key].desc;
+    }
+
+    const I18N = {
+      hi: {
+        badge: "Ledo Mulang • Ledo, Tinsukia, Assam (786182)",
+        title: "Ledo Mulang SOS — Gaon Ka Suraksha App",
+        subtitle: "Bina Play Store aur bina kharch ke 1 tap mein install karein. 3-second SOS button, offline SMS/108/112 call, aur gaon ka AI Suraksha Sahayak.",
+        installBtn: "⚡ Direct Install (1-Tap)",
+        apkBtn: "📱 Android APK Download",
+        openBtn: "🚀 Browser Mein Kholein",
+        previewHeading: "App Ke Andar Kya Milega (Tap Karke Dekhein)",
+        stepsHeading: "3 Aasan Steps Mein Phone Mein Install Karein",
+        s1t: "Chrome Mein Link Kholein",
+        s1d: "Is website ko apne Android phone ke Google Chrome browser mein kholein.",
+        s2t: "Direct Install Dabaein",
+        s2d: "Upar 'Direct Install' button par tap karein (ya Chrome ke 3 dots se 'Install app' chunein).",
+        s3t: "Ghar & Landmark Save Karein",
+        s3d: "Setup tab mein apna naam, landmark aur family number save kar lein — bas app ready hai!",
+        posterSub: "QR code scan karein aur free village emergency app phone mein install karein (108 • 112 • 101 • AI Sahayak)",
+        waShare: "📲 WhatsApp Group Par Share Karein",
+        printBtn: "🖨️ Chauk Poster Print Karein (A4)"
+      },
+      as: {
+        badge: "লেডো মুলাং • লেডো, তিনিচুকীয়া, অসম (৭৮৬১৮২)",
+        title: "লেডো মুলাং SOS — গাঁৱৰ সুৰক্ষা এপ",
+        subtitle: "বিনামূলীয়াকৈ ১ ক্লিকত ইনষ্টল কৰক। ৩ ছেকেণ্ড SOS বুটাম, অফলাইন SMS/১০৮/১১২ কল আৰু AI সুৰক্ষা সহায়ক।",
+        installBtn: "⚡ ডাইৰেক্ট ইনষ্টল (1-Tap)",
+        apkBtn: "📱 Android APK ডাউনলোড",
+        openBtn: "🚀 ব্ৰাউজাৰত খোলক",
+        previewHeading: "এপৰ ভিতৰত কি পাব (ক্লিক কৰি চাওক)",
+        stepsHeading: "৩ টা সহজ উপায়েৰে ইনষ্টল কৰক",
+        s1t: "Chrome ত লিংক খোলক",
+        s1d: "আপোনাৰ ফোনৰ Google Chrome ব্ৰাউজাৰত এই ৱেবছাইটটো খোলক।",
+        s2t: "ডাইৰেক্ট ইনষ্টল টিপক",
+        s2d: "ওপৰৰ 'ডাইৰেক্ট ইনষ্টল' বুটামত টিপক বা Chrome মেনুৰ পৰা 'Install app' বাছক।",
+        s3t: "প্ৰফাইল ছেভ কৰক",
+        s3d: "Setup অংশত আপোনাৰ নাম, ঠাই আৰু পৰিয়ালৰ নম্বৰ ছেভ কৰি ৰাখক।",
+        posterSub: "QR ক'ড স্কেন কৰি বিনামূলীয়া গাঁৱৰ জৰুৰীকালীন এপ ইনষ্টল কৰক",
+        waShare: "📲 WhatsApp গ্ৰুপত শ্বেয়াৰ কৰক",
+        printBtn: "🖨️ প'ষ্টাৰ প্ৰিণ্ট কৰক (A4)"
+      },
+      en: {
+        badge: "Ledo Mulang • Ledo, Tinsukia, Assam (786182)",
+        title: "Ledo Mulang SOS — Village Safety App",
+        subtitle: "Install free in 1 tap without Play Store. Features a 3-second SOS hold button, offline SMS/108/112 dialer, and local AI Safety Assistant.",
+        installBtn: "⚡ Direct Install (1-Tap)",
+        apkBtn: "📱 Download Android APK",
+        openBtn: "🚀 Open in Browser",
+        previewHeading: "What's Inside the App (Tap to Preview)",
+        stepsHeading: "Install on Any Phone in 3 Simple Steps",
+        s1t: "Open in Chrome",
+        s1d: "Open this link in Google Chrome on your Android phone.",
+        s2t: "Tap Direct Install",
+        s2d: "Tap 'Direct Install' above or choose 'Install app' from Chrome's 3-dot menu.",
+        s3t: "Save Your Village Profile",
+        s3d: "Add your name, nearby Ledo Mulang landmark, and family emergency contact once.",
+        posterSub: "Scan the QR code to install the free village emergency app (108 • 112 • 101 • AI Assistant)",
+        waShare: "📲 Share on WhatsApp Group",
+        printBtn: "🖨️ Print Village Poster (A4)"
+      }
+    };
+
+    function setLang(code, btn) {
+      document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[code][key]) el.textContent = I18N[code][key];
+      });
+    }
+
+    // Init QR code & default preview
+    const currentUrl = window.location.href;
+    document.getElementById("liveUrlText").textContent = currentUrl;
+    document.getElementById("qrImg").src =
+      "https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=" + encodeURIComponent(currentUrl);
+    showScreen("sos");
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+  </script>
+</body>
+</html>

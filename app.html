@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ledo Mulang SOS</title>
+  <meta name="theme-color" content="#dc2626" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-512.png" type="image/png" />
+  <style>
+    :root {
+      --red: #dc2626;
+      --red-dark: #991b1b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --blue: #2563eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 78px; max-width: 520px; margin: 0 auto; min-height: 100vh; }
+
+    header {
+      background: var(--red); color: #fff; padding: 14px 16px;
+      position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 10px rgba(220,38,38,0.25);
+    }
+    header h1 { font-size: 17px; font-weight: 800; }
+    header small { display: block; font-size: 11px; opacity: 0.9; }
+    .gps-pill {
+      background: rgba(255,255,255,0.18); padding: 5px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    .page { display: none; padding: 14px; }
+    .page.active { display: block; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    }
+    .card h2 { font-size: 15px; margin-bottom: 8px; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    /* Categories */
+    .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .cat-btn {
+      border: 2px solid var(--border); background: #fff; border-radius: 14px;
+      padding: 11px 8px; text-align: left; cursor: pointer; font-weight: 700; font-size: 13px;
+    }
+    .cat-btn span { display: block; font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+    .cat-btn.active { border-color: var(--red); background: #fef2f2; color: var(--red-dark); }
+
+    /* 3-sec Hold SOS Button */
+    .sos-wrap { text-align: center; padding: 14px 0 10px; }
+    .sos-ring {
+      position: relative; width: 176px; height: 176px; margin: 0 auto; user-select: none; touch-action: none;
+    }
+    .sos-ring svg { position: absolute; inset: 0; width: 176px; height: 176px; transform: rotate(-90deg); }
+    .sos-btn {
+      position: absolute; inset: 14px; border-radius: 50%; border: none;
+      background: radial-gradient(circle at 35% 30%, #ef4444, #b91c1c);
+      color: #fff; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; box-shadow: 0 10px 26px rgba(220,38,38,0.4);
+      font-weight: 900; font-size: 32px; letter-spacing: 1px;
+    }
+    .sos-btn small { font-size: 11px; font-weight: 700; letter-spacing: 0; margin-top: 2px; opacity: 0.92; }
+    .quick-dial { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .q-btn {
+      display: block; text-align: center; text-decoration: none; padding: 10px 6px;
+      border-radius: 12px; font-weight: 800; font-size: 13px; background: #fff;
+      border: 1px solid var(--border); color: var(--text);
+    }
+
+    /* Alert Overlay */
+    .modal {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.82); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 20px; padding: 20px; width: 100%; max-width: 420px; text-align: center; }
+    .timer-num { font-size: 48px; font-weight: 900; color: var(--red); margin: 8px 0; }
+
+    /* Buttons & Inputs */
+    .btn {
+      width: 100%; padding: 12px; border-radius: 12px; border: none; font-weight: 800;
+      font-size: 14px; cursor: pointer; margin-top: 8px; display: inline-block; text-align: center; text-decoration: none;
+    }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-gray { background: #e2e8f0; color: var(--text); }
+
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 14px; margin-top: 5px; margin-bottom: 10px; background: #fff;
+    }
+    label { font-size: 12px; font-weight: 700; color: #334155; }
+
+    /* AI Chat */
+    .chat-box { height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px 2px; }
+    .msg { max-width: 86%; padding: 10px 12px; border-radius: 14px; font-size: 13px; white-space: pre-wrap; }
+    .msg.ai { align-self: flex-start; background: #f1f5f9; border: 1px solid var(--border); }
+    .msg.user { align-self: flex-end; background: var(--red); color: #fff; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      background: #fee2e2; color: var(--red-dark); border: none; padding: 6px 10px;
+      border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .chat-input-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .chat-input-row input { margin: 0; flex: 1; }
+    .chat-input-row button { width: auto; margin: 0; padding: 10px 16px; }
+
+    /* List items */
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .row-item:last-child { border-bottom: none; }
+    .pill-call {
+      background: var(--green); color: #fff; text-decoration: none;
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; white-space: nowrap;
+    }
+
+    /* Wallet Card */
+    .wallet {
+      background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff;
+      border-radius: 16px; padding: 16px; font-size: 13px;
+    }
+    .wallet h3 { color: #fca5a5; font-size: 14px; margin-bottom: 8px; }
+
+    /* Bottom Nav */
+    nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px;
+      background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 30;
+    }
+    nav button {
+      border: none; background: transparent; padding: 10px 4px; font-size: 11px; font-weight: 700;
+      color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    nav button.active { color: var(--red); }
+    nav button span { font-size: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Ledo Mulang SOS</h1>
+      <small>Ledo, Tinsukia, Assam • 786182</small>
+    </div>
+    <div id="gpsPill" class="gps-pill" onclick="fetchGPS()">📍 GPS Update</div>
+  </header>
+
+  <!-- TAB 1: SOS HOME -->
+  <section id="tab-sos" class="page active">
+    <div class="card">
+      <h2>1. Emergency Category Chunein</h2>
+      <div class="cat-grid">
+        <button class="cat-btn active" onclick="selectCat('Medical Emergency', '108', this)">🚑 Medical<span>Ambulance • 108</span></button>
+        <button class="cat-btn" onclick="selectCat('Aag / Fire Emergency', '101', this)">🔥 Aag / Fire<span>Fire Brigade • 101</span></button>
+        <button class="cat-btn" onclick="selectCat('Suraksha / Police', '112', this)">🛡️ Suraksha<span>Police / ERSS • 112</span></button>
+        <button class="cat-btn" onclick="selectCat('Baadh / Wildlife', '1077', this)">🌊 Baadh / Wildlife<span>Disaster • 1077</span></button>
+      </div>
+
+      <div class="sos-wrap">
+        <div class="sos-ring" id="sosHoldArea">
+          <svg viewBox="0 0 176 176">
+            <circle cx="88" cy="88" r="80" fill="none" stroke="#fee2e2" stroke-width="10"></circle>
+            <circle id="sosProgress" cx="88" cy="88" r="80" fill="none" stroke="#dc2626" stroke-width="10"
+              stroke-dasharray="502.65" stroke-dashoffset="502.65" stroke-linecap="round"></circle>
+          </svg>
+          <button class="sos-btn" type="button">SOS<small>3 SEC DABAYEIN</small></button>
+        </div>
+        <p id="gpsInfo" class="muted" style="margin-top:10px;">Location: Ledo Mulang (27.3194, 95.7181)</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Direct 1-Tap Offline Call</h2>
+      <div class="quick-dial">
+        <a class="q-btn" href="tel:112">🛡️ 112<div class="muted">Police</div></a>
+        <a class="q-btn" href="tel:108">🚑 108<div class="muted">Ambulance</div></a>
+        <a class="q-btn" href="tel:101">🔥 101<div class="muted">Fire</div></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: AI SURAKSHA SAHAYAK -->
+  <section id="tab-ai" class="page">
+    <div class="card">
+      <h2>AI Suraksha Sahayak (Ledo Mulang)</h2>
+      <p class="muted" style="margin-bottom:8px;">Hindi, Assamese ya English mein gaon ki suraksha, hospital, snakebite, flood ya emergency sawal poochein.</p>
+      <div class="chips">
+        <button class="chip" onclick="quickAsk('Saamp kaat le toh kya karein?')">🐍 Snakebite First Aid</button>
+        <button class="chip" onclick="quickAsk('Ledo Mulang ke paas sabse nazdeeki hospital kaunsa hai?')">🏥 Nazdeeki Hospital</button>
+        <button class="chip" onclick="quickAsk('Bhookamp aane par kya karein?')">🌍 Earthquake Zone V</button>
+        <button class="chip" onclick="quickAsk('Baadh aane par kya karein?')">🌊 Flood Safety</button>
+      </div>
+      <div id="chatBox" class="chat-box">
+        <div class="msg ai">Namaste! Main Ledo Mulang AI Suraksha Sahayak hoon. Aap mujhse emergency first aid, nearby hospitals (Margherita Civil Hospital FRU), ya Assam helplines ke baare mein pooch sakte hain. (Live Gemini AI ke liye Setup tab mein apni API key daal sakte hain; bina key ke bhi offline safety answers chalenge.)</div>
+      </div>
+      <div class="chat-input-row">
+        <input id="chatInput" type="text" placeholder="Apna sawal likhein..." onkeydown="if(event.key==='Enter') sendChat()" />
+        <button class="btn btn-red" onclick="sendChat()">Bhejein</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MADAD (VOLUNTEERS & HELPLINES) -->
+  <section id="tab-madad" class="page">
+    <div class="card">
+      <h2>Live SOS Status Board</h2>
+      <div id="liveBoard" class="muted">Abhi koi active SOS alert nahi hai.</div>
+    </div>
+
+    <div class="card">
+      <h2>Ledo Mulang Volunteers</h2>
+      <div id="volList"></div>
+      <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+        <label>Naya Volunteer Jodein</label>
+        <input id="volName" placeholder="Naam (jaise: Rahul — Bhante Baba Mandir)" />
+        <input id="volPhone" type="tel" placeholder="10-digit Mobile Number" />
+        <button class="btn btn-dark" onclick="addVolunteer()">+ Volunteer Save Karein</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Assam &amp; Tinsukia Verified Helplines</h2>
+      <div class="row-item"><div><strong>Emergency All-in-One (ERSS)</strong><div class="muted">Police, Fire, Medical</div></div><a class="pill-call" href="tel:112">Call 112</a></div>
+      <div class="row-item"><div><strong>Mrityunjoy Ambulance (Assam)</strong><div class="muted">24x7 Free Ambulance</div></div><a class="pill-call" href="tel:108">Call 108</a></div>
+      <div class="row-item"><div><strong>Fire &amp; Emergency</strong><div class="muted">Aag lagne par</div></div><a class="pill-call" href="tel:101">Call 101</a></div>
+      <div class="row-item"><div><strong>District Disaster Control</strong><div class="muted">Baadh / Bhookamp</div></div><a class="pill-call" href="tel:1077">Call 1077</a></div>
+      <div class="row-item"><div><strong>Assam State Disaster (ASDMA)</strong><div class="muted">State Helpline</div></div><a class="pill-call" href="tel:1070">Call 1070</a></div>
+      <div class="row-item"><div><strong>Women Helpline</strong><div class="muted">Mahila Suraksha</div></div><a class="pill-call" href="tel:181">Call 181</a></div>
+      <div class="row-item"><div><strong>Childline</strong><div class="muted">Bacchon ki madad</div></div><a class="pill-call" href="tel:1098">Call 1098</a></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SETUP & OFFLINE ID CARD -->
+  <section id="tab-setup" class="page">
+    <div class="card">
+      <h2>Apni Profile Save Karein (Offline)</h2>
+      <label>Aapka Naam</label>
+      <input id="pName" placeholder="Apna poora naam likhein" />
+      <label>Ledo Mulang Landmark / Tola</label>
+      <div class="chips" style="margin-top:4px;">
+        <button class="chip" type="button" onclick="setLandmark('Bhante Baba Mandir ke paas')">Bhante Baba Mandir</button>
+        <button class="chip" type="button" onclick="setLandmark('Ledo Railway Station Road')">Ledo Railway Station</button>
+        <button class="chip" type="button" onclick="setLandmark('Ledo Mulang Main Chauk')">Main Chauk</button>
+      </div>
+      <input id="pLandmark" placeholder="Ghar ke paas ka landmark" />
+      <label>Family Emergency Phone Number</label>
+      <input id="pFamily" type="tel" placeholder="Gharwale ka mobile number" />
+      <label>Blood Group (Optional)</label>
+      <input id="pBlood" placeholder="e.g. O+, B+, A+" />
+      <button class="btn btn-red" onclick="saveProfile()">Profile Save Karein</button>
+    </div>
+
+    <div class="card">
+      <h2>Optional: AI &amp; Telegram Bot Setup</h2>
+      <p class="muted" style="margin-bottom:8px;">Yeh keys sirf aapke phone mein save hoti hain, kahin upload nahi hoti.</p>
+      <label>Gemini API Key (AI Sahayak ke liye)</label>
+      <input id="pGemini" type="password" placeholder="AIza..." />
+      <label>Telegram Bot Token (Group SOS Alert)</label>
+      <input id="pTgToken" type="password" placeholder="123456:ABC..." />
+      <label>Telegram Group Chat ID</label>
+      <input id="pTgChat" placeholder="-100xxxxxxxxxx" />
+      <button class="btn btn-dark" onclick="saveKeys()">Keys Save Karein</button>
+    </div>
+
+    <div class="wallet" id="walletCard"></div>
+  </section>
+
+  <!-- 10-SEC CANCEL & DISPATCH MODAL -->
+  <div id="sosModal" class="modal">
+    <div class="modal-box" id="modalCountdown">
+      <h2 style="color:var(--red);">🚨 SOS Alert Ja Raha Hai!</h2>
+      <p class="muted" id="modalCatText"></p>
+      <div class="timer-num" id="countdownNum">10</div>
+      <p class="muted">Galti se dab gaya ho toh niche Cancel dabaein.</p>
+      <button class="btn btn-gray" onclick="cancelSOS()">❌ Cancel Karein</button>
+      <button class="btn btn-red" onclick="confirmSOSNow()">⚡ Abhi Turant Bhejein</button>
+    </div>
+
+    <div class="modal-box" id="modalDispatch" style="display:none;">
+      <h2 style="color:var(--red);">🚨 SOS Active — Madad Bulaein</h2>
+      <p class="muted" id="dispatchSummary" style="margin:6px 0 10px;"></p>
+      <a id="dCall" class="btn btn-red" href="tel:112">📞 Direct Call Karein</a>
+      <a id="dWa" class="btn btn-green" target="_blank" href="#">📲 WhatsApp SOS + GPS Bhejein</a>
+      <a id="dSms" class="btn btn-blue" href="#">💬 Offline SMS Bhejein (No Net)</a>
+      <a id="dMap" class="btn btn-dark" target="_blank" href="#">📍 Google Maps Pin Dekhein</a>
+      <p id="tgStatus" class="muted" style="margin-top:8px;"></p>
+      <button class="btn btn-gray" onclick="closeModal()">Band Karein</button>
+    </div>
+  </div>
+
+  <nav>
+    <button class="active" onclick="openTab('sos', this)"><span>🚨</span>SOS</button>
+    <button onclick="openTab('ai', this)"><span>🤖</span>AI Sahayak</button>
+    <button onclick="openTab('madad', this)"><span>🤝</span>Madad</button>
+    <button onclick="openTab('setup', this)"><span>⚙️</span>Setup</button>
+  </nav>
+
+  <script>
+    let currentCat = "Medical Emergency";
+    let currentHelpline = "108";
+    let coords = { lat: 27.3194, lng: 95.7181, live: false };
+    let holdTimer = null, holdStart = 0, countdownInt = null;
+
+    const getStore = (k, def) => {
+      try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; }
+    };
+    const setStore = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    function openTab(id, btn) {
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      document.querySelectorAll("nav button").forEach((b) => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (id === "madad") renderBoardAndVols();
+      if (id === "setup") renderWallet();
+    }
+
+    function selectCat(name, num, btn) {
+      currentCat = name;
+      currentHelpline = num;
+      document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function fetchGPS() {
+      const pill = document.getElementById("gpsPill");
+      pill.textContent = "⏳ GPS...";
+      if (!navigator.geolocation) {
+        pill.textContent = "📍 Default GPS";
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          coords = { lat: +pos.coords.latitude.toFixed(5), lng: +pos.coords.longitude.toFixed(5), live: true };
+          pill.textContent = "✅ Live GPS";
+          document.getElementById("gpsInfo").textContent = `Live GPS: ${coords.lat}, ${coords.lng}`;
+        },
+        () => {
+          pill.textContent = "📍 Ledo Mulang";
+          document.getElementById("gpsInfo").textContent = `Default Location: Ledo Mulang (${coords.lat}, ${coords.lng})`;
+        },
+        { enableHighAccuracy: true, timeout: 7000 }
+      );
+    }
+
+    // 3-Second Hold Ring Logic
+    const holdArea = document.getElementById("sosHoldArea");
+    const prog = document.getElementById("sosProgress");
+    const CIRC = 502.65;
+
+    function startHold(e) {
+      e.preventDefault();
+      holdStart = Date.now();
+      clearInterval(holdTimer);
+      holdTimer = setInterval(() => {
+        const pct = Math.min((Date.now() - holdStart) / 3000, 1);
+        prog.style.strokeDashoffset = CIRC * (1 - pct);
+        if (pct >= 1) {
+          clearInterval(holdTimer);
+          prog.style.strokeDashoffset = CIRC;
+          triggerCountdown();
+        }
+      }, 30);
+    }
+    function stopHold() {
+      clearInterval(holdTimer);
+      prog.style.strokeDashoffset = CIRC;
+    }
+    holdArea.addEventListener("mousedown", startHold);
+    holdArea.addEventListener("touchstart", startHold, { passive: false });
+    window.addEventListener("mouseup", stopHold);
+    window.addEventListener("touchend", stopHold);
+
+    function triggerCountdown() {
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      let sec = 10;
+      document.getElementById("modalCatText").textContent = `${currentCat} (Helpline ${currentHelpline})`;
+      document.getElementById("countdownNum").textContent = sec;
+      document.getElementById("modalCountdown").style.display = "block";
+      document.getElementById("modalDispatch").style.display = "none";
+      document.getElementById("sosModal").classList.add("open");
+
+      clearInterval(countdownInt);
+      countdownInt = setInterval(() => {
+        sec--;
+        document.getElementById("countdownNum").textContent = sec;
+        if (sec <= 0) confirmSOSNow();
+      }, 1000);
+    }
+
+    function cancelSOS() {
+      clearInterval(countdownInt);
+      document.getElementById("sosModal").classList.remove("open");
+    }
+
+    function closeModal() {
+      document.getElementById("sosModal").classList.remove("open");
+    }
+
+    function confirmSOSNow() {
+      clearInterval(countdownInt);
+      const p = getStore("lm_profile", { name: "Ledo Mulang Resident", landmark: "Ledo Mulang", family: "", blood: "" });
+      const mapsLink = `https://maps.google.com/?q=${coords.lat},${coords.lng}`;
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const msg = `🚨 EMERGENCY SOS — LEDO MULANG 🚨\nCategory: ${currentCat}\nName: ${p.name || "Villager"}\nLandmark: ${p.landmark || "Ledo Mulang, Ledo (786182)"}\nBlood: ${p.blood || "N/A"}\nTime: ${timeStr}\nGPS Pin: ${mapsLink}`;
+
+      document.getElementById("modalCountdown").style.display = "none";
+      document.getElementById("modalDispatch").style.display = "block";
+      document.getElementById("dispatchSummary").textContent = `${currentCat} • ${p.landmark || "Ledo Mulang"}`;
+      document.getElementById("dCall").href = "tel:" + currentHelpline;
+      document.getElementById("dCall").textContent = `📞 Call ${currentHelpline} (${currentCat})`;
+      document.getElementById("dWa").href = "https://wa.me/" + (p.family ? "91" + p.family.replace(/\D/g, "").slice(-10) : "") + "?text=" + encodeURIComponent(msg);
+      document.getElementById("dSms").href = `sms:${p.family || ""}?body=${encodeURIComponent(msg)}`;
+      document.getElementById("dMap").href = mapsLink;
+
+      // Save to live volunteer board
+      const alerts = getStore("lm_alerts", []);
+      alerts.unshift({ id: Date.now(), cat: currentCat, name: p.name || "Villager", landmark: p.landmark || "Ledo Mulang", time: timeStr, status: "Pending" });
+      setStore("lm_alerts", alerts.slice(0, 10));
+
+      // Optional live Telegram Bot dispatch
+      const keys = getStore("lm_keys", {});
+      const tgEl = document.getElementById("tgStatus");
+      if (keys.tgToken && keys.tgChat) {
+        tgEl.textContent = "Telegram group alert bheja ja raha hai...";
+        fetch(`https://api.telegram.org/bot${keys.tgToken}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: keys.tgChat, text: msg })
+        })
+          .then((r) => r.ok ? (tgEl.textContent = "✅ Telegram group alert chala gaya!") : (tgEl.textContent = "⚠️ Telegram send fail hua — SMS/WhatsApp use karein."))
+          .catch(() => { tgEl.textContent = "⚠️ Offline mode — upar se Direct Call ya Offline SMS use karein."; });
+      } else {
+        tgEl.textContent = "Tip: Setup tab mein Telegram Bot jodne par auto group alert bhi jayega.";
+      }
+    }
+
+    // AI SURAKSHA SAHAYAK
+    function quickAsk(q) {
+      document.getElementById("chatInput").value = q;
+      sendChat();
+    }
+
+    function offlineReply(q) {
+      const s = q.toLowerCase();
+      if (s.includes("saamp") || s.includes("snake") || s.includes("সাপ")) {
+        return "🐍 Snakebite First Aid:\n1. Patient ko shant rakhein aur kata hua hissa bilkul hilne na dein.\n2. Kati jagah par blade se cut na lagayein, mu se zeher na chooshein, aur tight rassi na bandhein.\n3. Turant 108 Ambulance bulayein aur Margherita Civil Hospital (FRU) ya Tinsukia Civil Hospital le jayein (anti-venom zaroori hai).";
+      }
+      if (s.includes("hospital") || s.includes("doctor") || s.includes("হাস্পতাল")) {
+        return "🏥 Ledo Mulang (786182) ke nazdeeki medical madad:\n• Emergency Ambulance: 108 (24x7 free)\n• Primary Referral Hospital: Margherita Civil Hospital (FRU)\n• District Hospital: Tinsukia Civil Hospital\n• Koi bhi emergency ho toh SOS tab se turant 108 dial karein.";
+      }
+      if (s.includes("bhookamp") || s.includes("earthquake") || s.includes("ভূমিকম্প")) {
+        return "🌍 Earthquake Safety (Assam Seismic Zone V):\n1. Ghar ke andar hain toh: Drop, Cover, Hold — mazboot table ke niche chhup kar sir dhak lein.\n2. Bijli ke khambe, ped aur purani deewaron se door khule maidan mein jayein.\n3. Jhatke rukne ke baad gas aur bijli ka main switch band karein. Disaster helpline: 1077 / 1070.";
+      }
+      if (s.includes("baadh") || s.includes("flood") || s.includes("বান")) {
+        return "🌊 Flood Safety:\n1. Bahte hue paani mein paidal ya bike se paar na karein.\n2. Paani bharne par bijli ka main switch turant OFF karein.\n3. Zaroori kagaz, dawaiyan aur torch waterproof bag mein rakh kar oonchi jagah jayein.\n4. District Disaster Control Room: 1077 | ASDMA: 1070.";
+      }
+      return "ℹ️ Ledo Mulang Quick Info:\n• Police / All-in-one: 112\n• Ambulance: 108\n• Fire: 101\n• Disaster: 1077 / 1070\n• Detailed AI jawab ke liye Setup tab mein apni free Gemini API Key save karein.";
+    }
+
+    async function sendChat() {
+      const inp = document.getElementById("chatInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      appendMsg(text, "user");
+
+      const keys = getStore("lm_keys", {});
+      if (!keys.gemini) {
+        appendMsg(offlineReply(text), "ai");
+        return;
+      }
+
+      const waitEl = appendMsg("Soch raha hoon...", "ai");
+      const sysPrompt = "You are Ledo Mulang AI Suraksha Sahayak for Ledo Mulang village (Ledo, Margherita, Tinsukia, Assam, PIN 786182). Answer clearly, concisely, and safely in the same language the user writes (Hindi/Hinglish, Assamese, or English). Verified helplines: 112 (Emergency/Police), 108 (Assam Ambulance), 101 (Fire), 1077 (District Disaster), 1070 (ASDMA), 181 (Women), 1098 (Childline). Nearest referral hospital: Margherita Civil Hospital (FRU) and Tinsukia Civil Hospital. Keep answers practical and short.";
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keys.gemini)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: sysPrompt }] },
+            contents: [{ parts: [{ text }] }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        waitEl.textContent = reply || offlineReply(text);
+      } catch {
+        waitEl.textContent = offlineReply(text);
+      }
+    }
+
+    function appendMsg(text, who) {
+      const box = document.getElementById("chatBox");
+      const d = document.createElement("div");
+      d.className = "msg " + who;
+      d.textContent = text;
+      box.appendChild(d);
+      box.scrollTop = box.scrollHeight;
+      return d;
+    }
+
+    // VOLUNTEERS & LIVE BOARD
+    function renderBoardAndVols() {
+      const alerts = getStore("lm_alerts", []);
+      const b = document.getElementById("liveBoard");
+      if (!alerts.length) {
+        b.innerHTML = "<span class='muted'>Abhi koi active SOS alert nahi hai.</span>";
+      } else {
+        b.innerHTML = alerts.map((a) => `
+          <div class="row-item" style="flex-direction:column;align-items:stretch;">
+            <div><strong>🚨 ${a.cat}</strong> • <span class="muted">${a.time}</span><div class="muted">${a.name} — ${a.landmark} | Status: <strong>${a.status}</strong></div></div>
+            <div style="display:flex;gap:6px;margin-top:6px;">
+              <button class="chip" style="background:#dbeafe;color:#1d4ed8;" onclick="updateAlert(${a.id},'Main Ja Raha Hoon')">🏃 Main Ja Raha Hoon</button>
+              <button class="chip" style="background:#dcfce7;color:#15803d;" onclick="updateAlert(${a.id},'Safe / Resolved')">✅ Safe / Resolved</button>
+            </div>
+          </div>`).join("");
+      }
+
+      const vols = getStore("lm_vols", []);
+      const v = document.getElementById("volList");
+      if (!vols.length) {
+        v.innerHTML = "<p class='muted'>Abhi koi volunteer add nahi hua hai. Niche gaon ke active volunteers ke naam aur number jodein.</p>";
+      } else {
+        v.innerHTML = vols.map((item, idx) => `
+          <div class="row-item">
+            <div><strong>${item.name}</strong><div class="muted">${item.phone}</div></div>
+            <div style="display:flex;gap:6px;">
+              <a class="pill-call" href="tel:${item.phone}">Call</a>
+              <button class="chip" onclick="delVolunteer(${idx})">✕</button>
+            </div>
+          </div>`).join("");
+      }
+    }
+
+    function updateAlert(id, status) {
+      const alerts = getStore("lm_alerts", []).map((a) => a.id === id ? { ...a, status } : a);
+      setStore("lm_alerts", alerts);
+      renderBoardAndVols();
+    }
+
+    function addVolunteer() {
+      const name = document.getElementById("volName").value.trim();
+      const phone = document.getElementById("volPhone").value.trim();
+      if (!name || !phone) return alert("Naam aur number dono likhein.");
+      const vols = getStore("lm_vols", []);
+      vols.push({ name, phone });
+      setStore("lm_vols", vols);
+      document.getElementById("volName").value = "";
+      document.getElementById("volPhone").value = "";
+      renderBoardAndVols();
+    }
+
+    function delVolunteer(idx) {
+      const vols = getStore("lm_vols", []);
+      vols.splice(idx, 1);
+      setStore("lm_vols", vols);
+      renderBoardAndVols();
+    }
+
+    // PROFILE & KEYS
+    function setLandmark(val) { document.getElementById("pLandmark").value = val; }
+
+    function loadProfile() {
+      const p = getStore("lm_profile", {});
+      document.getElementById("pName").value = p.name || "";
+      document.getElementById("pLandmark").value = p.landmark || "";
+      document.getElementById("pFamily").value = p.family || "";
+      document.getElementById("pBlood").value = p.blood || "";
+      const k = getStore("lm_keys", {});
+      document.getElementById("pGemini").value = k.gemini || "";
+      document.getElementById("pTgToken").value = k.tgToken || "";
+      document.getElementById("pTgChat").value = k.tgChat || "";
+      renderWallet();
+    }
+
+    function saveProfile() {
+      setStore("lm_profile", {
+        name: document.getElementById("pName").value.trim(),
+        landmark: document.getElementById("pLandmark").value.trim(),
+        family: document.getElementById("pFamily").value.trim(),
+        blood: document.getElementById("pBlood").value.trim()
+      });
+      renderWallet();
+      alert("Profile offline save ho gayi!");
+    }
+
+    function saveKeys() {
+      setStore("lm_keys", {
+        gemini: document.getElementById("pGemini").value.trim(),
+        tgToken: document.getElementById("pTgToken").value.trim(),
+        tgChat: document.getElementById("pTgChat").value.trim()
+      });
+      alert("Keys safely aapke phone mein save ho gayi!");
+    }
+
+    function renderWallet() {
+      const p = getStore("lm_profile", {});
+      document.getElementById("walletCard").innerHTML = `
+        <h3>🪪 OFFLINE EMERGENCY ID CARD</h3>
+        <div><strong>Naam:</strong> ${p.name || "Not set"}</div>
+        <div><strong>Gaon:</strong> Ledo Mulang, Ledo, Tinsukia (786182)</div>
+        <div><strong>Landmark:</strong> ${p.landmark || "Not set"}</div>
+        <div><strong>Family Contact:</strong> ${p.family || "Not set"}</div>
+        <div><strong>Blood Group:</strong> ${p.blood || "Not set"}</div>
+      `;
+    }
+
+    loadProfile();
+    fetchGPS();
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+  </script>
+</body>
+</html>
